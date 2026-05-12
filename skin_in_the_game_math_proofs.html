@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Skin in the Game — Mathematical Claims, Proofs, and Correctness</title>
+  <style>
+    :root {
+      --bg: #f7f8fb;
+      --card: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --border: #dbe2ea;
+      --accent: #2563eb;
+      --good: #047857;
+      --partial: #b45309;
+      --conditional: #7c3aed;
+      --danger: #b91c1c;
+      --codebg: #f3f4f6;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: white;
+      padding: 42px 18px;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 auto 12px;
+      max-width: 980px;
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.1;
+    }
+
+    header p {
+      max-width: 860px;
+      margin: 0 auto;
+      font-size: 1.05rem;
+      opacity: 0.95;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px 16px 60px;
+    }
+
+    .note {
+      background: #eef6ff;
+      border: 1px solid #bfdbfe;
+      border-left: 6px solid var(--accent);
+      padding: 16px 18px;
+      border-radius: 14px;
+      margin: 18px 0 28px;
+    }
+
+    .toc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 24px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    }
+
+    .toc h2 { margin-top: 0; }
+    .toc ol {
+      columns: 2;
+      padding-left: 24px;
+    }
+
+    @media (max-width: 760px) {
+      .toc ol { columns: 1; }
+    }
+
+    .claim-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      margin: 22px 0;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.06);
+    }
+
+    h2 {
+      margin-top: 0;
+      color: #111827;
+      line-height: 1.25;
+    }
+
+    h3 {
+      margin-bottom: 8px;
+      color: #263244;
+    }
+
+    .formula {
+      background: var(--codebg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      overflow-x: auto;
+      font-family: "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+      margin: 12px 0;
+      white-space: nowrap;
+    }
+
+    .proof {
+      background: #fafafa;
+      border: 1px solid #e5e7eb;
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-top: 14px;
+    }
+
+    .proof h3 {
+      margin-top: 0;
+    }
+
+    .verdict {
+      display: inline-block;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 999px;
+      margin-top: 8px;
+      font-size: 0.95rem;
+    }
+
+    .correct {
+      color: var(--good);
+      background: #d1fae5;
+    }
+
+    .partial {
+      color: var(--partial);
+      background: #fef3c7;
+    }
+
+    .conditional {
+      color: var(--conditional);
+      background: #ede9fe;
+    }
+
+    .warning {
+      color: var(--danger);
+      background: #fee2e2;
+    }
+
+    table {
+      border-collapse: collapse;
+      width: 100%;
+      margin: 14px 0;
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      vertical-align: top;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+    }
+
+    .small {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .summary {
+      background: #111827;
+      color: white;
+      border-radius: 20px;
+      padding: 24px;
+      margin-top: 28px;
+    }
+
+    .summary .formula {
+      background: #1f2937;
+      border-color: #374151;
+      color: #f9fafb;
+    }
+
+    a {
+      color: var(--accent);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Skin in the Game — Mathematical Claims, Proofs, and Correctness</h1>
+    <p>A study page that rewrites the book’s central arguments as mathematical models, then explains why each claim is correct, partly correct, or conditionally correct.</p>
+  </header>
+
+  <main>
+    <div class="note">
+      <strong>Purpose:</strong> This page is not a replacement for the original book. It is a mathematical study guide: each claim is abstracted into variables, equations, and proof-style reasoning.
+    </div>
+
+    <section class="toc">
+      <h2>Contents</h2>
+      <ol>
+        <li><a href="#core">Core theorem: skin in the game</a></li>
+        <li><a href="#agency">Agency problem</a></li>
+        <li><a href="#asymmetry">Hidden asymmetry</a></li>
+        <li><a href="#ruin">Repeated ruin risk</a></li>
+        <li><a href="#ergodicity">Ensemble vs time average</a></li>
+        <li><a href="#log">Log growth</a></li>
+        <li><a href="#rationality">Rationality as survival</a></li>
+        <li><a href="#minority">Minority rule</a></li>
+        <li><a href="#lindy">Lindy effect</a></li>
+        <li><a href="#inequality">Static vs dynamic inequality</a></li>
+        <li><a href="#surgeon">The “unimpressive surgeon” argument</a></li>
+        <li><a href="#signals">Action vs words</a></li>
+        <li><a href="#news">News and selection bias</a></li>
+        <li><a href="#religion">Religion as practice</a></li>
+        <li><a href="#dependence">Freedom and dependence</a></li>
+        <li><a href="#table">Correctness table</a></li>
+      </ol>
+    </section>
+
+    <section id="core" class="claim-card">
+      <h2>0. Core theorem: A good system aligns actor payoff with system payoff</h2>
+      <p>Let:</p>
+      <div class="formula">A(a, ω) = payoff to the actor</div>
+      <div class="formula">S(a, ω) = payoff to the system, client, society, or group</div>
+      <p>where <em>a</em> is the action chosen by the actor and <em>ω</em> is the uncertain future state.</p>
+      <p>A person has skin in the game when:</p>
+      <div class="formula">A(a, ω) ≈ S(a, ω)</div>
+
+      <div class="proof">
+        <h3>Proof idea</h3>
+        <p>The actor chooses the action that maximizes expected actor payoff:</p>
+        <div class="formula">a* = argmax E[A(a, ω)]</div>
+        <p>The system would prefer the action that maximizes expected system payoff:</p>
+        <div class="formula">a_S = argmax E[S(a, ω)]</div>
+        <p>If <code>A</code> and <code>S</code> move together, then maximizing <code>A</code> also tends to maximize <code>S</code>. But if they diverge, then the actor may rationally choose an action that benefits himself while damaging the system.</p>
+        <p>In the strongest case, suppose:</p>
+        <div class="formula">A(a, ω) = kS(a, ω), where k &gt; 0</div>
+        <p>Then:</p>
+        <div class="formula">argmax E[A] = argmax E[kS] = argmax E[S]</div>
+        <p>So the actor’s incentives and system incentives are aligned.</p>
+      </div>
+
+      <p><span class="verdict correct">Mathematical correctness: Correct</span></p>
+      <p>The claim is correct because it follows from optimization. If two payoff functions are aligned, the actor’s rational choice also tends to benefit the system. If they are misaligned, rational private behavior can create public harm.</p>
+    </section>
+
+    <section id="agency" class="claim-card">
+      <h2>1. Agency problem: Experts without downside can harm clients</h2>
+      <p>Suppose an advisor receives a fixed fee:</p>
+      <div class="formula">A(a, ω) = F</div>
+      <p>The client receives:</p>
+      <div class="formula">S(a, ω)</div>
+      <p>The advisor maximizes <code>E[A]</code>, while the client needs <code>E[S]</code>.</p>
+
+      <div class="proof">
+        <h3>Proof</h3>
+        <p>If the advisor’s fee is fixed, then:</p>
+        <div class="formula">E[A(a, ω)] = F for every action a</div>
+        <p>Therefore, from the advisor’s payoff alone, all actions are equally good:</p>
+        <div class="formula">argmax E[A(a, ω)] = all available actions</div>
+        <p>But from the client’s perspective, actions are not equal:</p>
+        <div class="formula">E[S(a_1, ω)] may be greater or less than E[S(a_2, ω)]</div>
+        <p>So the advisor has no direct mathematical incentive to choose the action that maximizes client welfare. Other motives may help — honesty, reputation, ethics — but the payoff function itself does not guarantee alignment.</p>
+      </div>
+
+      <p><span class="verdict correct">Mathematical correctness: Correct</span></p>
+      <p>This is the standard principal-agent problem. The proof is simply that the maximization target of the advisor differs from the maximization target of the client.</p>
+    </section>
+
+    <section id="asymmetry" class="claim-card">
+      <h2>2. Hidden asymmetry: Upside for me, downside for you</h2>
+      <p>Consider a strategy with these outcomes:</p>
+      <table>
+        <tr><th>Probability</th><th>System payoff</th><th>Actor payoff</th></tr>
+        <tr><td>99%</td><td>+1</td><td>+1</td></tr>
+        <tr><td>1%</td><td>-200</td><td>0</td></tr>
+      </table>
+
+      <p>System expected payoff:</p>
+      <div class="formula">E[S] = 0.99(1) + 0.01(-200) = -1.01</div>
+      <p>Actor expected payoff:</p>
+      <div class="formula">E[A] = 0.99(1) + 0.01(0) = 0.99</div>
+
+      <div class="proof">
+        <h3>Proof</h3>
+        <p>The same action has negative value for the system but positive value for the actor:</p>
+        <div class="formula">E[S] &lt; 0 but E[A] &gt; 0</div>
+        <p>If the actor is rational and maximizes his own expected payoff, he chooses the strategy. But the system loses on average.</p>
+        <p>This happens because the actor payoff is approximately:</p>
+        <div class="formula">A = max(S, 0)</div>
+        <p>That is a convex payoff: the actor keeps upside but truncates downside. This is mathematically similar to holding a call option.</p>
+      </div>
+
+      <p><span class="verdict correct">Mathematical correctness: Correct</span></p>
+      <p>The conclusion is correct because the numerical example proves existence: there are strategies where private expected payoff is positive while social expected payoff is negative.</p>
+    </section>
+
+    <section id="ruin" class="claim-card">
+      <h2>3. Repeated ruin risk: Small probabilities compound</h2>
+      <p>If each exposure has ruin probability <code>p</code>, survival probability per round is:</p>
+      <div class="formula">1 - p</div>
+      <p>Survival after <code>n</code> independent rounds is:</p>
+      <div class="formula">(1 - p)^n</div>
+      <p>Ruin probability after <code>n</code> rounds is:</p>
+      <div class="formula">1 - (1 - p)^n</div>
+
+      <div class="proof">
+        <h3>Proof</h3>
+        <p>To survive all <code>n</code> rounds, one must survive round 1, round 2, ..., round n. If the risks are independent:</p>
+        <div class="formula">P(survive all n) = Πᵢ P(survive round i) = (1-p)^n</div>
+        <p>Ruin is the complement of survival:</p>
+        <div class="formula">P(ruin by n) = 1 - P(survival by n) = 1 - (1-p)^n</div>
+        <p>If <code>0 &lt; p &lt; 1</code>, then:</p>
+        <div class="formula">limₙ→∞ (1-p)^n = 0</div>
+        <p>Therefore:</p>
+        <div class="formula">limₙ→∞ [1 - (1-p)^n] = 1</div>
+        <p>So repeated exposure to a nonzero independent ruin risk eventually approaches certain ruin.</p>
+      </div>
+
+      <p><span class="verdict correct">Mathematical correctness: Correct for true ruin</span></p>
+      <p>The mathematics is correct. The important condition is that the loss must be real ruin: death, bankruptcy, extinction, irreversible destruction, or an absorbing state. If the loss is recoverable, then the argument becomes weaker.</p>
+    </section>
+
+    <section id="ergodicity" class="claim-card">
+      <h2>4. Ensemble average versus time average</h2>
+      <p>Suppose wealth is multiplied each period by random multiplier <code>M</code>.</p>
+      <p>Ensemble expectation uses:</p>
+      <div class="formula">E[M]</div>
+      <p>Time growth uses:</p>
+      <div class="formula">E[log M]</div>
+
+      <table>
+        <tr><th>Probability</th><th>Multiplier</th></tr>
+        <tr><td>50%</td><td>1.6</td></tr>
+        <tr><td>50%</td><td>0.5</td></tr>
+      </table>
+
+      <p>Ensemble multiplier:</p>
+      <div class="formula">E[M] = 0.5(1.6) + 0.5(0.5) = 1.05</div>
+      <p>Time-growth rate:</p>
+      <div class="formula">E[log M] = 0.5log(1.6) + 0.5log(0.5) ≈ -0.1116</div>
+
+      <div class="proof">
+        <h3>Proof</h3>
+        <p>After <code>n</code> rounds:</p>
+        <div class="formula">Wₙ = W₀M₁M₂...Mₙ</div>
+        <p>Taking logs:</p>
+        <div class="formula">log Wₙ = log W₀ + Σ log Mᵢ</div>
+        <p>Average growth per period is:</p>
+        <div class="formula">(log Wₙ - log W₀)/n = (1/n)Σ log Mᵢ</div>
+        <p>By the law of large numbers, this approaches:</p>
+        <div class="formula">E[log M]</div>
+        <p>So the typical long-run path is determined by <code>E[log M]</code>, not by <code>E[M]</code>.</p>
+      </div>
+
+      <p><span class="verdict correct">Mathematical correctness: Correct under multiplicative repetition</span></p>
+      <p>This is correct for repeated multiplicative processes. It is not necessary for one-time additive decisions.</p>
+    </section>
+
+    <section id="log" class="claim-card">
+      <h2>5. Log growth: Why logarithms matter</h2>
+      <p>For repeated wealth growth:</p>
+      <div class="formula">Wₙ = W₀∏Mᵢ</div>
+      <p>Long-term growth is:</p>
+      <div class="formula">g = E[log M]</div>
+
+      <div class="proof">
+        <h3>Proof</h3>
+        <p>The product of multipliers becomes a sum after taking logs:</p>
+        <div class="formula">log(Wₙ/W₀) = Σ log Mᵢ</div>
+        <p>For large <code>n</code>:</p>
+        <div class="formula">(1/n)log(Wₙ/W₀) → E[log M]</div>
+        <p>Thus maximizing long-run compounded wealth means maximizing expected log growth.</p>
+      </div>
+
+      <p><span class="verdict partial">Mathematical correctness: Correct, but model-dependent</span></p>
+      <p>It is correct when the goal is long-term multiplicative growth. It is only partly universal because not every human decision is a repeated wealth-compounding problem. Some decisions involve ethics, one-time outcomes, non-monetary values, constraints, or finite horizons.</p>
+
+      <div class="proof">
+        <h3>Concrete failure examples</h3>
+        <p><strong>Example 1: One-time gamble.</strong> Suppose you can take a single bet: 50% chance to gain $1,000 and 50% chance to lose $100. If this is truly one-time and does not threaten survival, ordinary expected value is relevant:</p>
+        <div class="formula">E[X] = 0.5(1000) + 0.5(-100) = 450</div>
+        <p>Using long-run log growth may be unnecessary because the decision is not repeated.</p>
+
+        <p><strong>Example 2: Non-financial values.</strong> A parent may spend money on a child’s education even if it lowers short-term wealth growth. Log-wealth maximization does not capture love, duty, learning, or moral obligation.</p>
+
+        <p><strong>Example 3: Fixed finite horizon.</strong> If someone needs money for rent tomorrow, maximizing long-run growth may recommend a risky strategy that is inappropriate for the immediate constraint.</p>
+      </div>
+    </section>
+
+    <section id="rationality" class="claim-card">
+      <h2>6. Rationality as survival</h2>
+      <p>Taleb treats rationality less as verbal consistency and more as survival under uncertainty:</p>
+      <div class="formula">Rational action ≈ action that increases P(survival)</div>
+
+      <div class="proof">
+        <h3>Proof idea</h3>
+        <p>If an action leads to ruin with probability 1 over time, then it cannot be rational for a living system that values continuation.</p>
+        <div class="formula">If P(eventual ruin | a) = 1, then a is dominated for survival</div>
+        <p>Evolutionary selection also filters out behaviors that repeatedly destroy their carriers. If a practice has survived many rounds of selection, it may contain hidden risk-management value.</p>
+      </div>
+
+      <p><span class="verdict partial">Mathematical correctness: Partly correct</span></p>
+      <p>The survival criterion is mathematically reasonable for evolutionary or long-run risk settings. But survival does not prove optimality. A practice can survive because of luck, power, inertia, or lack of competition. So the correct implication is:</p>
+      <div class="formula">Survived ⇒ not obviously fragile</div>
+      <p>not:</p>
+      <div class="formula">Survived ⇒ mathematically optimal</div>
+
+      <div class="proof">
+        <h3>Concrete failure examples</h3>
+        <p><strong>Example 1: Bad traditions can survive.</strong> A harmful custom may survive because powerful people benefit from it, not because it is good for everyone. Survival can reflect power, not rationality.</p>
+
+        <p><strong>Example 2: Superstition can survive by coincidence.</strong> Suppose a group performs ritual R before farming. Good harvests depend mostly on rainfall, not R. If the group survives, people may falsely conclude R caused survival:</p>
+        <div class="formula">P(survival | R) may be high, but R may not cause survival</div>
+
+        <p><strong>Example 3: Local survival can hurt long-term survival.</strong> A company may survive short-term by polluting a river, but this can damage the larger ecological system. Survival of one agent does not always mean survival of the whole system.</p>
+      </div>
+    </section>
+
+    <section id="minority" class="claim-card">
+      <h2>7. Minority rule</h2>
+      <p>A small intolerant minority can dominate a flexible majority.</p>
+      <table>
+        <tr><th>Group</th><th>Share</th><th>Accepts N?</th><th>Accepts H?</th></tr>
+        <tr><td>Minority</td><td>m</td><td>No</td><td>Yes</td></tr>
+        <tr><td>Majority</td><td>1-m</td><td>Yes</td><td>Yes</td></tr>
+      </table>
+
+      <div class="proof">
+        <h3>Proof</h3>
+        <p>If producers choose normal product <code>N</code>, they serve only the majority:</p>
+        <div class="formula">Market(N) = 1 - m</div>
+        <p>If producers choose minority-compatible product <code>H</code>, they serve everyone:</p>
+        <div class="formula">Market(H) = 1</div>
+        <p>If the added cost of <code>H</code> is small, then:</p>
+        <div class="formula">Profit(H) &gt; Profit(N)</div>
+        <p>Therefore producers rationally choose <code>H</code>, and the minority preference becomes the general standard.</p>
+      </div>
+
+      <p><span class="verdict conditional">Mathematical correctness: Conditionally correct</span></p>
+      <p>The proof works only under conditions: the minority must be inflexible, the majority must be flexible, the standard must be shared, and the extra cost must be low. If the majority dislikes <code>H</code> or the cost is high, the conclusion may fail.</p>
+    </section>
+
+    <section id="lindy" class="claim-card">
+      <h2>8. Lindy effect</h2>
+      <p>For some nonperishable things, age predicts future survival:</p>
+      <div class="formula">E[T_future | T &gt; t] ∝ t</div>
+
+      <div class="proof">
+        <h3>Proof idea</h3>
+        <p>If an idea, book, or practice has survived many independent shocks, that survival is evidence of robustness. Bayesianly:</p>
+        <div class="formula">P(robust | survived t years) &gt; P(robust)</div>
+        <p>Because fragile things are more likely to disappear early, old surviving things are selected from a more robust subset.</p>
+      </div>
+
+      <p><span class="verdict partial">Mathematical correctness: Partly correct</span></p>
+      <p>The reasoning is correct for nonperishable informational or cultural objects under repeated selection. It is not correct for perishable biological or mechanical things, where older age often means higher failure risk.</p>
+
+      <div class="proof">
+        <h3>Concrete failure examples</h3>
+        <p><strong>Example 1: Humans.</strong> A 90-year-old person has survived longer than a 20-year-old person, but the 90-year-old usually has lower expected remaining lifespan. For biological organisms, age often increases hazard rate.</p>
+
+        <p><strong>Example 2: Machines.</strong> A 20-year-old laptop has survived a long time, but that does not mean it is likely to outlast a new laptop. Mechanical parts wear out.</p>
+
+        <p><strong>Example 3: Outdated technology.</strong> A very old technology may survive in a niche not because it is generally superior, but because replacement costs are high or the niche is protected.</p>
+      </div>
+    </section>
+
+    <section id="inequality" class="claim-card">
+      <h2>9. Static inequality versus dynamic inequality</h2>
+      <p>Static inequality measures dispersion at one time:</p>
+      <div class="formula">Var(Wᵢ(t))</div>
+      <p>Dynamic mobility measures rank changes over time:</p>
+      <div class="formula">P(rankᵢ(t+1) ≠ rankᵢ(t))</div>
+
+      <div class="proof">
+        <h3>Proof</h3>
+        <p>Two societies can have the same wealth variance but different mobility. In one society, the same families stay rich forever. In another, people move up and down. Static variance cannot distinguish these cases.</p>
+        <p>Therefore:</p>
+        <div class="formula">Static inequality alone is insufficient information</div>
+        <p>A fuller model needs both dispersion and transition probabilities:</p>
+        <div class="formula">Inequality harm = f(dispersion, mobility, opportunity, power)</div>
+      </div>
+
+      <p><span class="verdict partial">Mathematical correctness: Mostly correct / partly incomplete</span></p>
+      <p>The distinction is mathematically valid. But high mobility does not automatically make inequality harmless, so the conclusion needs additional social and political variables.</p>
+
+      <div class="proof">
+        <h3>Concrete failure examples</h3>
+        <p><strong>Example 1: High mobility with extreme insecurity.</strong> If everyone moves up and down because jobs are unstable and medical bills can bankrupt families, mobility exists, but the society may still be fragile.</p>
+
+        <p><strong>Example 2: Lottery-like society.</strong> Imagine a society where each year a few people randomly become billionaires and many become poor. Rank mobility is high, but the system may still be unfair and risky:</p>
+        <div class="formula">High P(rank changes) does not imply high justice</div>
+
+        <p><strong>Example 3: Political capture.</strong> Even if some people move up, a very rich class may still use wealth to influence laws, schools, housing, or media. Mobility alone does not remove power concentration.</p>
+      </div>
+    </section>
+
+    <section id="surgeon" class="claim-card">
+      <h2>10. The “unimpressive surgeon” argument</h2>
+      <p>If someone succeeds despite lacking superficial signals, that may be evidence of hidden competence.</p>
+
+      <div class="proof">
+        <h3>Bayesian proof idea</h3>
+        <p>Let:</p>
+        <div class="formula">S = high skill</div>
+        <div class="formula">L = professional appearance</div>
+        <div class="formula">C = career success</div>
+        <p>If appearance helps success, then a person with low appearance but high success may need higher skill to compensate:</p>
+        <div class="formula">P(S | C and not L) may be greater than P(S | C and L)</div>
+        <p>This is a selection effect: surviving with fewer superficial advantages can be evidence of stronger real ability.</p>
+      </div>
+
+      <p><span class="verdict conditional">Mathematical correctness: Conditionally correct</span></p>
+      <p>The Bayesian logic is plausible, but not guaranteed. It depends on whether appearance truly helps success in that field and whether the person’s success came from skill rather than luck, connections, or lower competition.</p>
+    </section>
+
+    <section id="signals" class="claim-card">
+      <h2>11. Action reveals belief better than words</h2>
+      <p>Words are cheap signals. Actions are costly signals.</p>
+      <div class="formula">Credibility increases when cost to fake increases</div>
+
+      <div class="proof">
+        <h3>Proof</h3>
+        <p>A signal is credible when it is more costly for a liar than for a truthful person:</p>
+        <div class="formula">C_liar &gt; C_truthful</div>
+        <p>If saying something costs almost zero, then both honest and dishonest people can say it. The signal has weak information value.</p>
+        <p>If acting on it requires risk, sacrifice, or personal cost, then fake signaling becomes more expensive. Therefore action is stronger evidence than speech.</p>
+      </div>
+
+      <p><span class="verdict correct">Mathematical correctness: Correct</span></p>
+      <p>This follows from signaling theory. However, costly action does not prove truth absolutely; people can still act for reputation, coercion, or mistaken belief.</p>
+    </section>
+
+    <section id="news" class="claim-card">
+      <h2>12. News and selection bias</h2>
+      <p>News selects events by visibility, drama, novelty, and emotional force, not necessarily by importance.</p>
+      <div class="formula">P(covered) = f(visibility, novelty, emotion, conflict)</div>
+
+      <div class="proof">
+        <h3>Proof</h3>
+        <p>Let <code>X</code> be a real-world variable. If media coverage selects a non-random subset of events, then:</p>
+        <div class="formula">E[X | selected] ≠ E[X]</div>
+        <p>Therefore every reported fact can be individually true while the total picture is biased. Selection changes the distribution.</p>
+      </div>
+
+      <p><span class="verdict correct">Mathematical correctness: Correct</span></p>
+      <p>This is a direct consequence of selection bias. A biased sample can contain true observations and still misrepresent the population.</p>
+    </section>
+
+    <section id="religion" class="claim-card">
+      <h2>13. Religion as practice, not only proposition</h2>
+      <p>Taleb often treats religion as a system of practices, rituals, taboos, and costly commitments.</p>
+      <div class="formula">R = {rules, rituals, costs, group commitments}</div>
+
+      <div class="proof">
+        <h3>Proof idea</h3>
+        <p>Costly rituals can act as commitment devices. If members pay a cost to belong, then fake members are discouraged:</p>
+        <div class="formula">C_fake member &gt; C_committed member</div>
+        <p>This can increase trust and cooperation inside the group:</p>
+        <div class="formula">P(cooperation | costly commitment) &gt; P(cooperation | cheap speech)</div>
+      </div>
+
+      <p><span class="verdict partial">Mathematical correctness: Partly correct</span></p>
+      <p>The social-function argument is mathematically plausible. But it does not prove metaphysical truth. Functional survival value and truth are different claims:</p>
+      <div class="formula">Useful for group survival ≠ literally true</div>
+
+      <div class="proof">
+        <h3>Concrete failure examples</h3>
+        <p><strong>Example 1: False belief can still coordinate people.</strong> A group may believe a mountain spirit punishes theft. The belief may reduce theft and improve trust, even if the literal claim is false.</p>
+
+        <p><strong>Example 2: Costly ritual can be wasteful.</strong> A ritual may prove commitment, but if the cost is too high, it can reduce health, wealth, or learning. Costliness alone does not guarantee usefulness.</p>
+
+        <p><strong>Example 3: Group survival can conflict with outsiders.</strong> A practice may strengthen one group internally while increasing hostility toward other groups. It may help local cohesion but damage broader cooperation.</p>
+      </div>
+    </section>
+
+    <section id="dependence" class="claim-card">
+      <h2>14. Freedom and dependence</h2>
+      <p>A person can be legally free but economically dependent. Define dependence as:</p>
+      <div class="formula">D = income from one source / total income</div>
+      <p>If:</p>
+      <div class="formula">D ≈ 1</div>
+      <p>then the person is highly dependent.</p>
+
+      <div class="proof">
+        <h3>Proof</h3>
+        <p>Bargaining power depends on outside options. Let:</p>
+        <div class="formula">O_A = outside options of powerful side</div>
+        <div class="formula">O_B = outside options of dependent side</div>
+        <p>If:</p>
+        <div class="formula">O_A ≫ O_B</div>
+        <p>then side A can impose worse terms on side B, because B has fewer alternatives. Dependence therefore creates soft domination even without formal ownership.</p>
+      </div>
+
+      <p><span class="verdict correct">Mathematical correctness: Correct</span></p>
+      <p>This is consistent with bargaining theory. Power increases when one side can walk away and the other cannot.</p>
+    </section>
+
+    <section id="table" class="claim-card">
+      <h2>15. Mathematical correctness table</h2>
+      <table>
+        <tr>
+          <th>Claim</th>
+          <th>Mathematical reason</th>
+          <th>Correctness</th>
+        </tr>
+        <tr>
+          <td>People need skin in the game</td>
+          <td>If <code>A ≈ S</code>, private optimization aligns with system optimization.</td>
+          <td>Correct</td>
+        </tr>
+        <tr>
+          <td>Experts without downside can harm clients</td>
+          <td>The advisor maximizes <code>E[A]</code>, not necessarily <code>E[S]</code>.</td>
+          <td>Correct</td>
+        </tr>
+        <tr>
+          <td>Upside-only payoffs hide tail risk</td>
+          <td><code>E[A] &gt; 0</code> can coexist with <code>E[S] &lt; 0</code>.</td>
+          <td>Correct</td>
+        </tr>
+        <tr>
+          <td>Repeated ruin risk compounds</td>
+          <td><code>P(ruin by n)=1-(1-p)^n</code>.</td>
+          <td>Correct for true ruin</td>
+        </tr>
+        <tr>
+          <td>Ensemble average differs from time average</td>
+          <td>Repeated multiplicative growth depends on <code>E[log M]</code>.</td>
+          <td>Correct under multiplicative repetition</td>
+        </tr>
+        <tr>
+          <td>Log growth is the right criterion</td>
+          <td>Products become sums under logarithms.</td>
+          <td>Correct, but model-dependent</td>
+        </tr>
+        <tr>
+          <td>Rationality is survival</td>
+          <td>Actions causing eventual ruin are dominated for survival.</td>
+          <td>Partly correct</td>
+        </tr>
+        <tr>
+          <td>Minority rule</td>
+          <td>If majority accepts both options and minority accepts only one, the shared option wins.</td>
+          <td>Conditionally correct</td>
+        </tr>
+        <tr>
+          <td>Lindy effect</td>
+          <td>Survival is evidence of robustness under repeated filtering.</td>
+          <td>Partly correct</td>
+        </tr>
+        <tr>
+          <td>Static inequality is incomplete</td>
+          <td>Variance at one time ignores transition probabilities.</td>
+          <td>Mostly correct</td>
+        </tr>
+        <tr>
+          <td>Unimpressive success can signal skill</td>
+          <td>Bayesian selection: success despite weak signals may imply stronger hidden ability.</td>
+          <td>Conditionally correct</td>
+        </tr>
+        <tr>
+          <td>Action beats words</td>
+          <td>Costly signals are harder to fake than cheap signals.</td>
+          <td>Correct</td>
+        </tr>
+        <tr>
+          <td>News can be true but misleading</td>
+          <td>Biased selection means <code>E[X | selected] ≠ E[X]</code>.</td>
+          <td>Correct</td>
+        </tr>
+        <tr>
+          <td>Religion can work as costly commitment</td>
+          <td>Costly rituals can increase group trust and cooperation.</td>
+          <td>Partly correct</td>
+        </tr>
+        <tr>
+          <td>Dependence reduces freedom</td>
+          <td>Weak outside options reduce bargaining power.</td>
+          <td>Correct</td>
+        </tr>
+      </table>
+    </section>
+
+    <section class="summary">
+      <h2>Final mathematical conclusion</h2>
+      <p>The strongest mathematical version of the book is:</p>
+      <div class="formula">A system is fragile when the decision-maker captures upside but exports downside.</div>
+      <p>In symbols:</p>
+      <div class="formula">E[A(a,ω)] &gt; 0 while E[S(a,ω)] &lt; 0 or P(ruin) &gt; 0</div>
+      <p>The book is strongest on asymmetric incentives, ruin, tail risk, non-ergodicity, and costly signaling. It is weaker when these ideas are generalized too broadly to every social, cultural, or political phenomenon.</p>
+    </section>
+  </main>
+</body>
+</html>
